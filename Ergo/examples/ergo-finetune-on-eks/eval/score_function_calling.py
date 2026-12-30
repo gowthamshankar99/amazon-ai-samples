@@ -49,7 +49,7 @@ def parse_calls(text: str) -> list[dict] | None:
             return None
     if isinstance(value, dict):
         value = [value]
-    if not isinstance(value, list) or not all(isinstance(call, dict) and "name" in call for call in value):
+    if not isinstance(value, list) or not all(isinstance(call, dict) and isinstance(call.get("name"), str) for call in value):
         return None
     return value
 

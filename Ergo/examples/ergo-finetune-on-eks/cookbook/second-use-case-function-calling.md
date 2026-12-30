@@ -11,10 +11,12 @@ Do this page after chapter 9 and before chapter 10, while the GPU node is still 
 **If you only want this example,** you do not need the Banking77 run. Do
 [chapter 1](01-before-you-start.md) (tools and variables), step 1 of
 [chapter 2](02-choose-the-use-case-and-prepare-the-data.md) (Python),
-[chapter 4](04-build-the-training-image.md) (the training image),
-[chapter 5](05-prepare-the-cluster-and-the-jobs.md) (the cluster) and
-[chapter 6](06-reserve-the-gpu-node-and-warm-up.md) (the node and the warm-up), then follow this page. Skip
-chapters 3, 7, 8 and 9; this page repeats the commands it needs from them. In step 4, leave out
+[chapter 4](04-build-the-training-image.md) (the training image) and [step 1](#step-1-prepare-the-data) of this
+page (the data). Then run
+`export TRAIN_DATA_FILE=xlam_train.jsonl TRAIN_VALIDATION_FILE=xlam_validation.jsonl`, so that `prep` uploads
+these files and the warm-up reads them, and do [chapter 5](05-prepare-the-cluster-and-the-jobs.md) (the cluster)
+and [chapter 6](06-reserve-the-gpu-node-and-warm-up.md) (the node and the warm-up). Then follow this page from
+step 2. Skip chapters 3, 7, 8 and 9; this page repeats the commands it needs from them. In step 4, leave out
 `MERGE_REPLACE=true`, because there is no earlier merged copy to replace. This cookbook's run did the Banking77
 chapters first, so this shorter route was not run end to end.
 
