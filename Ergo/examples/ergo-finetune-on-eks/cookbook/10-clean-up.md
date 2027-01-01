@@ -59,6 +59,18 @@ aws s3 rm s3://$ERGO_WEIGHTS_BUCKET/ergo-finetune/ --recursive
 aws ecr delete-repository --repository-name ergo-finetune --force --region $AWS_REGION
 ```
 
+If you launched a build instance with [5a](05a-launch-the-build-instance.md), check that its clean-up ran. These
+print nothing when the instance, the security group and the role are gone:
+
+```bash
+aws ec2 describe-instances --filters Name=tag:Name,Values=ergo-image-build \
+  Name=instance-state-name,Values=pending,running,stopping,stopped --query 'Reservations[].Instances[].InstanceId' --output text
+aws ec2 describe-security-groups --filters Name=group-name,Values=ergo-image-build --query 'SecurityGroups[].GroupId' --output text
+aws iam get-role --role-name ergo-image-build --query Role.Arn --output text 2>/dev/null
+```
+
+If any prints something, run [5a's step 5](05a-launch-the-build-instance.md#step-5-remove-the-build-instance-and-its-access).
+
 ## Step 4: Delete the cluster and the weights
 
 Follow the inference sample's [chapter 10](../../ergo-on-eks/cookbook/10-clean-up.md) for the GPU node group, the

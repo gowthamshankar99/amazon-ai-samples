@@ -78,3 +78,9 @@ def test_summarize_counts_both_scores():
 
 def test_summarize_of_nothing():
     assert summarize([])["strict_pct"] == 0.0
+
+
+def test_call_name_that_is_not_text_is_not_a_list_of_calls():
+    answer = json.dumps([{"name": ["get_weather"], "arguments": {}}])
+    assert parse_calls(answer) is None
+    assert score(answer, REFERENCE)["category"] == "not a JSON list of calls"

@@ -19,16 +19,23 @@ Install on the machine you will work from (a laptop is fine; nothing heavy runs 
 
 | Tool | Used for |
 |---|---|
-| `aws` (version 2) | every AWS call |
-| `eksctl` | creates the cluster and node groups |
-| `kubectl` | talks to the cluster |
-| `helm` | installs vLLM and the dashboards |
-| `jq`, `curl`, `envsubst`, `python3` | used by the scripts |
-| `uv` | only for the coding-agent test in chapter 7 |
-| `kubeconform` | only for `scripts/deploy.sh --dry-run` |
-| `crane` | only for copying the vLLM image to your registry in chapter 5 (`docker` works too) |
+| [`aws`](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html) (version 2) | every AWS call |
+| [Session Manager plugin](https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager-working-with-install-plugin.html) | connects to the temporary copy instance in chapter 2 |
+| [`eksctl`](https://docs.aws.amazon.com/eks/latest/eksctl/installation.html) | creates the cluster and node groups |
+| [`kubectl`](https://kubernetes.io/docs/tasks/tools/) | talks to the cluster |
+| [`helm`](https://helm.sh/docs/intro/install/) | installs vLLM and the dashboards |
+| [`jq`](https://jqlang.org/download/), [`curl`](https://curl.se/download.html), [`envsubst`](https://www.gnu.org/software/gettext/) (part of GNU gettext), [`python3`](https://www.python.org/downloads/) | used by the scripts |
+| [`uv`](https://docs.astral.sh/uv/getting-started/installation/) | only for the coding-agent test in chapter 7 |
+| [`kubeconform`](https://github.com/yannh/kubeconform#installation) | only for `scripts/deploy.sh --dry-run` |
+| [`crane`](https://github.com/google/go-containerregistry/tree/main/cmd/crane) | only for copying the vLLM image to your registry in chapter 5 (`docker` works too) |
 
-Each tool's own site has install instructions for Linux, macOS and Windows. On macOS, Homebrew has all of them.
+Each tool's name links to its install page for Linux, macOS and Windows. On macOS, [Homebrew](https://brew.sh)
+installs all of them; `curl` and `python3` come with macOS:
+
+```bash
+brew install awscli aws/tap/eksctl kubectl helm jq gettext uv kubeconform crane
+brew install --cask session-manager-plugin
+```
 
 ## Step 2: Check your AWS permissions
 
@@ -78,13 +85,14 @@ Other settings (cluster name `ergo-slim`, namespace `ergo-demo`, node sizes, Kub
 Run both checks:
 
 ```bash
-for t in aws eksctl kubectl helm jq curl envsubst python3; do command -v $t >/dev/null && echo "ok  $t" || echo "MISSING  $t"; done
+for t in aws session-manager-plugin eksctl kubectl helm jq curl envsubst python3; do command -v $t >/dev/null && echo "ok  $t" || echo "MISSING  $t"; done
 [ "$(aws sts get-caller-identity --query Account --output text)" = "$A" ] && echo "account matches" || echo "WRONG ACCOUNT"
 ```
 
 **Expected output**:
 
 > `ok  aws`<br>
+> `ok  session-manager-plugin`<br>
 > `ok  eksctl`<br>
 > `ok  kubectl`<br>
 > `ok  helm`<br>

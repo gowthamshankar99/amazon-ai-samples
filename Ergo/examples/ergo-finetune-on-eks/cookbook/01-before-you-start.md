@@ -14,8 +14,8 @@ copies the weights to Amazon S3 and manages the GPU node. This sample adds the t
 |---|---|---|---|
 | [2](02-choose-the-use-case-and-prepare-the-data.md) | Choose a task and prepare the data | your machine | no |
 | [3](03-measure-the-baseline.md) | Score Ergo on the task before any training | your machine, calling Amazon Bedrock | no |
-| [4](04-build-the-training-image.md) | Build the training image | one EC2 instance, about 2 hours | no |
-| [5](05-prepare-the-cluster-and-the-jobs.md) | Put the weights in S3, create the cluster, test the jobs' access | your machine and the cluster | no |
+| [4](04-prepare-the-cluster-and-the-jobs.md) | Put the weights in S3, create the cluster, test the jobs' access | your machine and the cluster | no |
+| [5](05-build-the-training-image.md) | Build the training image | one EC2 instance, about 2 hours | no |
 | [6](06-reserve-the-gpu-node-and-warm-up.md) | Reserve the GPU node and run a 3-minute warm-up on it | the GPU node | yes |
 | [7](07-score-the-original-model.md) | Score the original model: the "before" number | the GPU node | yes |
 | [8](08-fine-tune.md) | Fine-tune | the GPU node | yes |
@@ -30,25 +30,35 @@ about 5 hours of GPU time here.
 | Decision | This cookbook uses | Why it matters |
 |---|---|---|
 | Model build | `Amazon-FMR/Ergo` (MXFP4, 4-bit, 626 GB) | The smallest build. It fits on one node with 8 GPUs. |
-| Training method | LoRA on the attention and dense feed-forward layers | Those layers are stored as BF16, so the adapter can be merged into them and vLLM can serve the result. [Chapter 4](04-build-the-training-image.md) explains the choice. |
+| Training method | LoRA on the attention and dense feed-forward layers | Those layers are stored as BF16, so the adapter can be merged into them and vLLM can serve the result. [Chapter 5](05-build-the-training-image.md) explains the choice. |
 | Training code | [NVIDIA NeMo AutoModel](https://github.com/NVIDIA-NeMo/Automodel) at one pinned commit | It has a recipe for the 4-bit Ergo weights. |
 | GPU instance | `p6-b200.48xlarge` (8 NVIDIA B200) | The instance type the NeMo recipe and the inference sample were measured on. |
 | Region | `us-east-2` | The cluster, the weights bucket, the image and the GPU reservation must be in one Region. Pick a Region that has GPU reservations on offer; the inference sample's chapter 5 shows how to look. |
 
 ## Step 1: Install the tools
 
-Install these on the machine you work from. A laptop is enough.
+Install these on the machine you work from. A laptop is enough. Each tool's name links to its install page.
 
 | Tool | Used for |
 |---|---|
-| `python3` (3.10 or later) | data preparation, scoring and the tests |
-| `git` | gets this repository |
-| `aws` (version 2) | every AWS call |
-| `eksctl` | the cluster and the job's IAM role. It must support Kubernetes 1.35; this cookbook used 0.234.0 |
-| `kubectl` | talks to the cluster |
-| `helm` | installs the jobs |
-| `envsubst`, `jq`, `curl` | used by the scripts |
-| `kubeconform` | validates the rendered cluster and jobs in the two dry runs in chapter 5 |
+| [`python3`](https://www.python.org/downloads/) (3.10 or later) | data preparation, scoring and the tests |
+| [`git`](https://git-scm.com/downloads) | gets this repository |
+| [`aws`](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html) (version 2) | every AWS call |
+| [Session Manager plugin](https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager-working-with-install-plugin.html) | connects to the temporary copy and build instances in chapters 4 and 5a |
+| [`eksctl`](https://docs.aws.amazon.com/eks/latest/eksctl/installation.html) | the cluster and the job's IAM role. It must support Kubernetes 1.35; this cookbook used 0.234.0 |
+| [`kubectl`](https://kubernetes.io/docs/tasks/tools/) | talks to the cluster |
+| [`helm`](https://helm.sh/docs/intro/install/) | installs the jobs |
+| [`envsubst`](https://www.gnu.org/software/gettext/) (part of GNU gettext), [`jq`](https://jqlang.org/download/), [`curl`](https://curl.se/download.html) | used by the scripts |
+| [`kubeconform`](https://github.com/yannh/kubeconform#installation) | validates the rendered cluster and jobs in the two dry runs in chapter 4 |
+
+On macOS, [Homebrew](https://brew.sh) installs all of them. `git` and `curl` come with macOS, but its `python3` is
+older than 3.10. Homebrew installs Python 3.12 as `python3.12`; if `python3 --version` shows a version below 3.10,
+use `python3.12` in place of `python3` when chapter 2 creates the virtual environment.
+
+```bash
+brew install python@3.12 awscli aws/tap/eksctl kubectl helm gettext jq kubeconform
+brew install --cask session-manager-plugin
+```
 
 ## Step 2: Check your AWS permissions
 
@@ -80,13 +90,13 @@ export A=<your-12-digit-account-id>   # passed to every script as --account $A
 # export AWS_PROFILE=<your-profile>   # if you do not use the default credentials
 ```
 
-Chapter 5 adds `ERGO_WEIGHTS_BUCKET` when you have a bucket. Other settings have defaults in
+Chapter 4 adds `ERGO_WEIGHTS_BUCKET` when you have a bucket. Other settings have defaults in
 [`config.env`](../config.env): the cluster name, the namespace, the number of training steps and the learning rate.
 
 ## Validation
 
 ```bash
-for t in python3 git aws eksctl kubectl helm envsubst jq curl kubeconform; do command -v $t >/dev/null && echo "ok  $t" || echo "MISSING  $t"; done
+for t in python3 git aws session-manager-plugin eksctl kubectl helm envsubst jq curl kubeconform; do command -v $t >/dev/null && echo "ok  $t" || echo "MISSING  $t"; done
 [ "$(aws sts get-caller-identity --query Account --output text)" = "$A" ] && echo "account matches" || echo "WRONG ACCOUNT"
 ```
 
@@ -95,6 +105,7 @@ for t in python3 git aws eksctl kubectl helm envsubst jq curl kubeconform; do co
 > `ok  python3`<br>
 > `ok  git`<br>
 > `ok  aws`<br>
+> `ok  session-manager-plugin`<br>
 > `ok  eksctl`<br>
 > `ok  kubectl`<br>
 > `ok  helm`<br>

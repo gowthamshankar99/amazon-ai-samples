@@ -23,7 +23,9 @@ traffic a managed model API is the better choice.
 
 - An AWS account and an IAM identity that can create Amazon EKS clusters, Amazon EC2 and Amazon VPC resources, IAM roles, an Amazon S3
   bucket and an Amazon ECR repository, and can purchase an EC2 Capacity Block
-- `aws` (version 2), `eksctl`, `kubectl`, `helm` (v3+), `jq`, `curl`, `envsubst` and `python3` on your machine
+- `aws` (version 2) with its Session Manager plugin, `eksctl`, `kubectl`, `helm` (v3+), `jq`, `curl`, `envsubst` and
+  `python3` on your machine. [Chapter 1](cookbook/01-before-you-start.md) links each one's install page and gives
+  one Homebrew command for macOS
 - About 1 TB of temporary disk in AWS to copy the model weights once (chapter 2)
 
 [Chapter 1](cookbook/01-before-you-start.md) checks all of these.
