@@ -17,6 +17,9 @@ only in the weights.
 
 - [Chapter 6](06-reserve-the-gpu-node-and-warm-up.md) is done: the warm-up passed and was removed.
 - The virtual environment from chapter 2 is active and `data/prepared/test.jsonl` exists.
+- In a new terminal, set `A`, `AWS_REGION` and `ERGO_WEIGHTS_BUCKET` again, and run
+  `export KUBECONFIG=$PWD/../ergo-on-eks/.kubeconfig` so that `kubectl` talks to this cluster. If you copied the
+  vLLM image in chapter 6, step 2, set `GPU_VLLM_IMAGE_REPO` again too; without it, vLLM is pulled from Docker Hub.
 
 ## Step 1: Serve the original weights
 

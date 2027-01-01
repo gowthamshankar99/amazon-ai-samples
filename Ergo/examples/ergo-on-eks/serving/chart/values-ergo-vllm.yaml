@@ -8,10 +8,11 @@
 modelName: ergo
 image:
   repository: vllm/vllm-openai
-  # Ergo support is in vLLM main (PR #71117, 2026-12-04) but not in a tagged release yet, so this pins one nightly.
-  # Checked in this build: ErgoForCausalLM, tool parser "ergo", reasoning parser "ergo", CUDA 13.2.1,
-  # TORCH_CUDA_ARCH_LIST "7.5 8.0 8.6 8.9 9.0 10.0 12.0" (9.0 = H200, 10.0 = B200). Needs NVIDIA driver >= 580.
-  tag: "nightly-899943466f2da961fc8b31da38a951547966b749"
+  # The cookbook's numbers were measured on nightly 899943466f2d. Docker Hub no longer serves that tag, so this pins
+  # v0.36.0, the first release that contains that commit. Checked in v0.36.0: ErgoForCausalLM, tool parser "ergo",
+  # reasoning parser "ergo", --moe-backend marlin, CUDA 13.2.1, TORCH_CUDA_ARCH_LIST "7.5 8.0 8.6 8.9 9.0 10.0 12.0"
+  # (9.0 = H200, 10.0 = B200). Not yet measured on a GPU node. Needs NVIDIA driver >= 580.
+  tag: "v0.36.0"
   pullPolicy: IfNotPresent
 command: ["vllm"]
 args:
@@ -42,7 +43,7 @@ args:
                                     # and CUDA graphs take 7.1 GiB per GPU instead of 3.8. Without expert parallel it crashes
                                     # (illegal memory access, TMA descriptor init). 'triton' and DeepGEMM FP4 reject
                                     # Ergo's relu2_no_mul experts.
-# On p6-b200 (2026-12-12) this nightly's SYMM_MEM / FlashInfer all-reduce crashed CUDA graph capture with
+# On p6-b200 (2026-12-12) the measured nightly's SYMM_MEM / FlashInfer all-reduce crashed CUDA graph capture with
 # "illegal memory access" after warning that FABRIC handles failed and multi-stream symm_mem would deadlock.
 # Plain NCCL all-reduce avoids it and keeps CUDA graphs. If it still crashes, add --enforce-eager.
 env:

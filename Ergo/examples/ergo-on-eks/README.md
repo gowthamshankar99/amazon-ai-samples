@@ -104,7 +104,7 @@ The commands, settings and numbers in the chapters come from this configuration:
 | Instance | 1 x p6-b200.48xlarge (8 x B200), EC2 Capacity Block |
 | Kubernetes | Amazon EKS 1.35, EKS AL2023 NVIDIA AMI |
 | Model | `Amazon-FMR/Ergo`, MXFP4 build |
-| Server | vLLM nightly `899943466f2d`, tensor parallel 8 with expert parallel, 131,072-token context |
+| Server | vLLM nightly `899943466f2d`, tensor parallel 8 with expert parallel, 131,072-token context. The charts now pin `v0.36.0`, the first release that contains that build, because Docker Hub no longer serves the nightly tag |
 
 The numbers are observations from this one configuration, given so that you can tell whether your own deployment behaves normally.
 They are not a benchmark and not a performance commitment. The serving settings are a working baseline and were not tuned.

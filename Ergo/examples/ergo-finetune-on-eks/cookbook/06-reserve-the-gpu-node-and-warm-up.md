@@ -28,7 +28,13 @@ block on offer that leaves room for a second attempt.
 
 ## Step 1: Buy a Capacity Block
 
-Follow steps 1 to 3 of the inference sample's
+That sample's commands run from its own folder, so go there first. Steps 1 to 3 of this chapter stay in it:
+
+```bash
+cd ../ergo-on-eks
+```
+
+Then follow steps 1 to 3 of the inference sample's
 [chapter 5](../../ergo-on-eks/cookbook/05-reserve-gpu-capacity.md): pick the instance, find an offer, buy it. Use
 `p6-b200.48xlarge`. That chapter's step 3 ends with two values. Set them, and a larger disk than the inference
 sample's default:
@@ -44,13 +50,14 @@ each), and two large container images.
 
 ## Step 2: Copy the vLLM image to your own registry (optional, recommended)
 
-Follow step 4 of the same chapter. It ends with `GPU_VLLM_IMAGE_REPO` set. This sample's script reads the same
+Still in `../ergo-on-eks`, follow step 4 of the same chapter. It ends with `GPU_VLLM_IMAGE_REPO` set. This sample's script reads the same
 variable, so chapters 7 and 9 pull vLLM from your Amazon ECR and not from Docker Hub.
 
 ## Step 3: Create the GPU node group at 0 nodes
 
+Still in `../ergo-on-eks`, create the node group, then return to this sample's folder:
+
 ```bash
-cd ../ergo-on-eks
 scripts/gpu-nodegroup.sh dry-run --account $A     # creates nothing
 scripts/gpu-nodegroup.sh create --account $A      # asks for confirmation
 cd ../ergo-finetune-on-eks
@@ -65,7 +72,16 @@ that the jobs in this cookbook need.
 
 ## Step 4: Start the node when the block starts
 
-A Capacity Block has a fixed start time. At or after that time:
+A Capacity Block has a fixed start time, often hours after steps 1 to 3. `gpu-nodegroup.sh` needs the values from step 1
+for every command, so in a new terminal set them again first, with your own reservation ID and Availability Zone:
+
+```bash
+export AWS_REGION=us-east-2 A=<your-12-digit-account-id> ERGO_WEIGHTS_BUCKET=<your-bucket-name>
+export GPU_CAPACITY_RESERVATION_ID=<cr-id> GPU_AZ=<availability-zone> GPU_ROOT_VOLUME_GB=2000
+export GPU_VLLM_IMAGE_REPO=$A.dkr.ecr.$AWS_REGION.amazonaws.com/vllm/vllm-openai   # if you did step 2
+```
+
+At or after the start time:
 
 ```bash
 (cd ../ergo-on-eks && scripts/gpu-nodegroup.sh scale 1 --account $A)

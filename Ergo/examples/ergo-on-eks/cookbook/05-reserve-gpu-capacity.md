@@ -123,13 +123,14 @@ export GPU_AZ=<availability-zone>
 
 ## Step 4: Copy the vLLM image to your own registry (optional, recommended)
 
-Ergo support is in vLLM's main branch but not yet in a tagged release, so this cookbook pins one nightly build. Nightly tags can be
-removed from Docker Hub; a copy in your Amazon ECR cannot disappear on the day.
+This cookbook pins vLLM `v0.36.0`, the first release with Ergo support. A copy in your Amazon ECR cannot disappear on the day.
+The numbers in this cookbook were measured on an earlier nightly build, `899943466f2d`. Docker Hub has since removed that tag;
+`v0.36.0` contains the same commit and later ones.
 
 Run this to copy the image. It needs `crane` (chapter 1) and takes about 15 minutes for the 10 GB image:
 
 ```bash
-TAG=nightly-899943466f2da961fc8b31da38a951547966b749
+TAG=v0.36.0
 REG=$A.dkr.ecr.$AWS_REGION.amazonaws.com
 aws ecr create-repository --repository-name vllm/vllm-openai --region $AWS_REGION
 aws ecr get-login-password --region $AWS_REGION | crane auth login --username AWS --password-stdin $REG
@@ -146,8 +147,8 @@ crane digest $REG/vllm/vllm-openai:$TAG
 
 **Expected output** (the two lines must be identical):
 
-> `sha256:15ebd9a7364b8076b0a4c6a52714899015068ee3dff83f28c54a202c0c217073`<br>
-> `sha256:15ebd9a7364b8076b0a4c6a52714899015068ee3dff83f28c54a202c0c217073`
+> `sha256:c2e25b009b8319d13555ef770547208444d6d5d8ab6eed6ef407871863a32ec1`<br>
+> `sha256:c2e25b009b8319d13555ef770547208444d6d5d8ab6eed6ef407871863a32ec1`
 
 > [`crane`](https://github.com/google/go-containerregistry) is a small tool for copying images between registries.
 > `docker pull`, `docker tag` and `docker push` work too.
