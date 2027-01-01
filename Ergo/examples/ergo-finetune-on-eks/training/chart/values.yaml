@@ -7,7 +7,7 @@
 # scripts/finetune.sh sets `workload` and the values marked "set by the script". See the cookbook.
 workload: ""                      # train | merge | serve; set by the script
 
-# Training image: NVIDIA NeMo AutoModel at one commit, built in cookbook chapter 4.
+# Training image: NVIDIA NeMo AutoModel at one commit, built in cookbook chapter 5.
 image:
   repository: ""                  # <account>.dkr.ecr.<region>.amazonaws.com/ergo-finetune; set by the script
   tag: nemo-6f989ad

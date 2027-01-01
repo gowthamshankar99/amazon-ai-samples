@@ -1,6 +1,6 @@
 # 6. Reserve the GPU node and warm up
 
-previous: [5. Prepare the cluster and the jobs](05-prepare-the-cluster-and-the-jobs.md) · next: [7. Score the original model](07-score-the-original-model.md)
+previous: [5. Build the training image](05-build-the-training-image.md) · next: [7. Score the original model](07-score-the-original-model.md)
 
 This chapter gets the 8-GPU node and runs a short warm-up job on it. The warm-up copies the weights to the node,
 pulls the training image and trains a small stand-in model for 40 steps. When it passes, the node, the image, the
@@ -21,7 +21,9 @@ block on offer that leaves room for a second attempt.
 
 ## Before you start
 
-- [Chapter 5](05-prepare-the-cluster-and-the-jobs.md) passes all five checks in its Validation table.
+- [Chapter 4](04-prepare-the-cluster-and-the-jobs.md) passes all four checks in its Validation table.
+- [Chapter 5](05-build-the-training-image.md) is done: the training image is in Amazon ECR in this Region as
+  `ergo-finetune:nemo-6f989ad`.
 - `AWS_REGION`, `A` and `ERGO_WEIGHTS_BUCKET` are set in your shell.
 
 ## Step 1: Buy a Capacity Block
@@ -154,6 +156,6 @@ then; the training job does that for checkpoints.
 | The node doesn't join after `scale 1` | the block hasn't started yet | check the start time: `aws ec2 describe-capacity-reservations --capacity-reservation-ids $GPU_CAPACITY_RESERVATION_ID --query 'CapacityReservations[0].[StartDate,State]'` |
 | The warm-up pod stays `Pending` | the node isn't ready, or another workload holds the 8 GPUs | `kubectl -n ergo-demo describe pod -l job-name=ergo-ft-warmup`; remove the inference sample's `ergo-gpu` release if it is installed |
 | The pod shows `Init:0/4` for 20 minutes | the weights copy | wait; see step 5 |
-| `fetch-weights` fails with `AccessDenied` | the job's role doesn't match the bucket or prefix | run chapter 5's `prep-check` again |
+| `fetch-weights` fails with `AccessDenied` | the job's role doesn't match the bucket or prefix | run chapter 4's `prep-check` again |
 | Training stops at step 0 with an error that names `hybridep` or `cudaIpc` | the GPUs can't share memory the way the recipe's dispatcher needs | `export TRAIN_EXTRA_ARGS=--model.backend.dispatcher,torch`, then run `warmup` again. Keep the variable set for chapter 8 |
 | `kubectl` answers `Unauthorized` after some hours | your AWS sign-in expired | sign in again. Jobs on the cluster keep running meanwhile |
