@@ -43,7 +43,7 @@ python -m pytest eval -q
 
 **Expected output:**
 
-> `26 passed in 0.08s`
+> `53 passed in 0.90s`
 
 The tests need no network and no model. They check, for example, that a label scores full marks against itself,
 that quotes and letter case don't matter, and that a sentence around the label is marked wrong.

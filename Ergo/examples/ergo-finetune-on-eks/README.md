@@ -144,7 +144,7 @@ repeats chapters 2 to 9 on another task, in about 3 hours 15 minutes on the node
 | [`cookbook/`](cookbook/) | the ten chapters |
 | [`data/prepare_dataset.py`](data/prepare_dataset.py) | turns the dataset into chat-format files |
 | [`data/prepare_function_calling.py`](data/prepare_function_calling.py) | the same for the second use case |
-| [`eval/`](eval/) | `run_eval.py` asks a model and scores it, `compare.py` compares two runs, `score.py` is the scoring rule; `score_function_calling.py` scores and compares tool calls for the second use case; with tests |
+| [`eval/`](eval/) | `run_eval.py` asks a model and scores it, `compare.py` compares two runs, `score.py` is the scoring rule; `score_function_calling.py` scores and compares tool calls for the second use case, `report.py` charts the runs side by side; with tests |
 | [`train/ergo_banking77_lora_mxfp4.yaml`](train/ergo_banking77_lora_mxfp4.yaml) | the NeMo AutoModel recipe: model, LoRA, optimizer and data settings |
 | [`train/merge_adapter.py`](train/merge_adapter.py) | merges an adapter into a copy of the weights; with tests |
 | [`train/make_tiny_checkpoint.py`](train/make_tiny_checkpoint.py) | builds the small stand-in model for the warm-up job |
