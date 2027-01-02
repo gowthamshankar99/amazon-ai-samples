@@ -1,10 +1,11 @@
-# 5. Prepare the cluster and the jobs
+# 4. Prepare the cluster and the jobs
 
-previous: [4. Build the training image](04-build-the-training-image.md) · next: [6. Reserve the GPU node and warm up](06-reserve-the-gpu-node-and-warm-up.md)
+previous: [3. Measure the baseline](03-measure-the-baseline.md) · next: [5. Build the training image](05-build-the-training-image.md)
 
 This chapter gets everything in place for the reserved GPU day, and tests as much of it as possible without a GPU:
 the weights in Amazon S3, the EKS cluster, the access the jobs have, and the training job's copy and checkpoint
-steps. At the end, the only untested part is the one that needs the 8 GPUs.
+steps. At the end, the only untested parts are the training image, which [chapter 5](05-build-the-training-image.md)
+builds next in the cluster's network, and the work that needs the 8 GPUs.
 
 The cluster and the weights come from the [Ergo on EKS inference sample](../../ergo-on-eks/README.md). If you have
 already run its chapters 2 and 3 in this Region, set `ERGO_WEIGHTS_BUCKET` as at the end of step 2, then go to
@@ -24,8 +25,6 @@ step 3.
 - [Chapter 1](01-before-you-start.md): tools installed, `AWS_REGION` and `A` set.
 - [Chapter 2](02-choose-the-use-case-and-prepare-the-data.md): `data/prepared/train.jsonl` and `validation.jsonl`
   exist.
-- [Chapter 4](04-build-the-training-image.md): the training image is in Amazon ECR in this Region as
-  `ergo-finetune:nemo-6f989ad`.
 
 ## Step 1: Create the cluster
 
@@ -171,7 +170,6 @@ The chapter is done when all of these are true:
 |---|---|---|
 | The weights are complete | the `aws s3 ls ... --summarize` command in step 2 | 80 objects, 583.1 GiB |
 | The cluster answers | `kubectl get nodes` | one node, `Ready` |
-| The image is in ECR | `aws ecr describe-images --repository-name ergo-finetune --query 'imageDetails[].imageTags'` | `nemo-6f989ad` |
 | The jobs render | `scripts/finetune.sh dry-run --account $A` | five times `Invalid: 0` |
 | The jobs have the right access | `scripts/finetune.sh prep-check --account $A` | three `OK:` lines, no `FAIL:` |
 

@@ -10,11 +10,12 @@ Do this page after chapter 9 and before chapter 10, while the GPU node is still 
 
 **If you only want this example,** you do not need the Banking77 run. Do
 [chapter 1](01-before-you-start.md) (tools and variables), step 1 of
-[chapter 2](02-choose-the-use-case-and-prepare-the-data.md) (Python),
-[chapter 4](04-build-the-training-image.md) (the training image),
-[chapter 5](05-prepare-the-cluster-and-the-jobs.md) (the cluster) and
-[chapter 6](06-reserve-the-gpu-node-and-warm-up.md) (the node and the warm-up), then follow this page. Skip
-chapters 3, 7, 8 and 9; this page repeats the commands it needs from them. In step 4, leave out
+[chapter 2](02-choose-the-use-case-and-prepare-the-data.md) (Python) and [step 1](#step-1-prepare-the-data) of
+this page (the data). Then run
+`export TRAIN_DATA_FILE=xlam_train.jsonl TRAIN_VALIDATION_FILE=xlam_validation.jsonl`, so that `prep` uploads
+these files and the warm-up reads them, and do [chapter 4](04-prepare-the-cluster-and-the-jobs.md) (the cluster),
+[chapter 5](05-build-the-training-image.md) (the training image) and
+[chapter 6](06-reserve-the-gpu-node-and-warm-up.md) (the node and the warm-up). Then follow this page from step 2. Skip chapters 3, 7, 8 and 9; this page repeats the commands it needs from them. In step 4, leave out
 `MERGE_REPLACE=true`, because there is no earlier merged copy to replace. This cookbook's run did the Banking77
 chapters first, so this shorter route was not run end to end.
 
@@ -57,7 +58,8 @@ Review the license and the dataset card before you use it.
   has at least 3 hours 30 minutes left.
 - The virtual environment from chapter 2 is active.
 - In a new terminal, set `A`, `AWS_REGION` and `ERGO_WEIGHTS_BUCKET` again, and run
-  `export KUBECONFIG=$PWD/../ergo-on-eks/.kubeconfig` so that `kubectl` talks to this cluster.
+  `export KUBECONFIG=$PWD/../ergo-on-eks/.kubeconfig` so that `kubectl` talks to this cluster. If you copied the
+  vLLM image in chapter 6, step 2, set `GPU_VLLM_IMAGE_REPO` again too; without it, vLLM is pulled from Docker Hub.
 
 ## Step 1: Prepare the data
 
@@ -191,6 +193,7 @@ scripts/finetune.sh logs merge --account $A
 When the job shows `Complete`, remove it and serve the merged weights:
 
 ```bash
+python eval/report.py merge --train-run xlam --out runs/training-xlam   # keeps the merge log, here and in S3
 scripts/finetune.sh stop merge --account $A
 scripts/finetune.sh serve-merged --account $A
 kubectl -n ergo-demo port-forward svc/ergo-ft-serve-llm 8080:80 --address 127.0.0.1 > /tmp/ergo-port-forward.log 2>&1 &
@@ -225,6 +228,19 @@ python eval/score_function_calling.py --before runs/xlam-original --after runs/x
 > `   154  right tools, wrong arguments`<br>
 > `    10  same call, different value format`<br>
 > `     5  wrong tools or number of calls`
+
+To chart the runs side by side, as in [chapter 9, step 6](09-merge-serve-and-compare.md#step-6-chart-the-results):
+
+```bash
+python eval/report.py collect --train-run xlam --out runs/training-xlam
+python eval/report.py build \
+  --runs runs/xlam-original runs/xlam-original-no-thinking runs/xlam-fine-tuned \
+  --before runs/xlam-original --after runs/xlam-fine-tuned \
+  --training runs/training-xlam --out runs/report-xlam
+```
+
+The report reads the task from each run, so it shows strict and lenient scores and the kinds of answer in place of
+the label chart. Build one report per task: it refuses to mix Banking77 and function-calling runs.
 
 ## Validation
 

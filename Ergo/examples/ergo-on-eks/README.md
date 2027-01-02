@@ -23,7 +23,9 @@ traffic a managed model API is the better choice.
 
 - An AWS account and an IAM identity that can create Amazon EKS clusters, Amazon EC2 and Amazon VPC resources, IAM roles, an Amazon S3
   bucket and an Amazon ECR repository, and can purchase an EC2 Capacity Block
-- `aws` (version 2), `eksctl`, `kubectl`, `helm` (v3+), `jq`, `curl`, `envsubst` and `python3` on your machine
+- `aws` (version 2) with its Session Manager plugin, `eksctl`, `kubectl`, `helm` (v3+), `jq`, `curl`, `envsubst` and
+  `python3` on your machine. [Chapter 1](cookbook/01-before-you-start.md) links each one's install page and gives
+  one Homebrew command for macOS
 - About 1 TB of temporary disk in AWS to copy the model weights once (chapter 2)
 
 [Chapter 1](cookbook/01-before-you-start.md) checks all of these.
@@ -102,7 +104,7 @@ The commands, settings and numbers in the chapters come from this configuration:
 | Instance | 1 x p6-b200.48xlarge (8 x B200), EC2 Capacity Block |
 | Kubernetes | Amazon EKS 1.35, EKS AL2023 NVIDIA AMI |
 | Model | `Amazon-FMR/Ergo`, MXFP4 build |
-| Server | vLLM nightly `899943466f2d`, tensor parallel 8 with expert parallel, 131,072-token context |
+| Server | vLLM nightly `899943466f2d`, tensor parallel 8 with expert parallel, 131,072-token context. The charts now pin `v0.36.0`, the first release that contains that build, because Docker Hub no longer serves the nightly tag |
 
 The numbers are observations from this one configuration, given so that you can tell whether your own deployment behaves normally.
 They are not a benchmark and not a performance commitment. The serving settings are a working baseline and were not tuned.

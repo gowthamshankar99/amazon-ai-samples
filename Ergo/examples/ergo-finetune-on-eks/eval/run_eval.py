@@ -80,6 +80,8 @@ def ask(client, args, row: dict) -> dict:
             time.sleep(min(2**attempt, 60) + random.random())
         except openai.APIStatusError as err:  # a request the server refused: don't retry
             return {"id": row["id"], "error": f"{type(err).__name__} {err.status_code}: {str(err)[:200]}"}
+    if not response.choices:
+        return {"id": row["id"], "error": "the response has no choices"}
     choice = response.choices[0]
     prediction = choice.message.content or ""
     usage = response.usage

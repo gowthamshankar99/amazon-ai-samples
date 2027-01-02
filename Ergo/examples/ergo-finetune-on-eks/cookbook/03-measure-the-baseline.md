@@ -1,6 +1,6 @@
 # 3. Measure the baseline
 
-previous: [2. Choose the use case and prepare the data](02-choose-the-use-case-and-prepare-the-data.md) · next: [4. Build the training image](04-build-the-training-image.md)
+previous: [2. Choose the use case and prepare the data](02-choose-the-use-case-and-prepare-the-data.md) · next: [4. Prepare the cluster and the jobs](04-prepare-the-cluster-and-the-jobs.md)
 
 Before you fine-tune, measure how well Ergo does the task as it is. This chapter sets up the score that later
 chapters repeat on the fine-tuned model, and gets a first number from Ergo on Amazon Bedrock, with no GPU.
@@ -43,7 +43,7 @@ python -m pytest eval -q
 
 **Expected output:**
 
-> `26 passed in 0.08s`
+> `53 passed in 0.90s`
 
 The tests need no network and no model. They check, for example, that a label scores full marks against itself,
 that quotes and letter case don't matter, and that a sentence around the label is marked wrong.

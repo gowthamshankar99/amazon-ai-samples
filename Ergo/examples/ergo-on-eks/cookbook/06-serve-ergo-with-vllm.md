@@ -129,9 +129,10 @@ OpenAI-compatible HTTP API.
 | Speaks the OpenAI API | `/v1/chat/completions`, `/v1/responses`, `/v1/models`, plus `/metrics` and `/health`, on port 8080 |
 | Understands Ergo's output | the `ergo` tool-call parser returns structured function calls; the `ergo` reasoning parser returns the thinking in its own field |
 
-**Why a pinned nightly image.** Ergo support (the model class and both parsers) is in vLLM's main branch
-([#71117](https://github.com/vllm-project/vllm/pull/71117)) and not yet in a tagged release. Nightly images change every day, so the
-values file pins one build that is known to contain it.
+**Why a pinned image.** Ergo support (the model class and both parsers) came to vLLM in
+[#71117](https://github.com/vllm-project/vllm/pull/71117) and first shipped in release `v0.36.0`, which the values file pins. The
+numbers in this cookbook were measured on an earlier nightly build, `899943466f2d`, that Docker Hub no longer serves; `v0.36.0`
+contains it.
 
 ## The pod, in short
 
@@ -144,7 +145,7 @@ initContainers:
   command: [aws, s3, sync, s3://<bucket>/ergo-mxfp4/, /models]     # runs first, as service account ergo-vllm
 containers:
 - name: server
-  image: <your registry>/vllm/vllm-openai:nightly-899943466f2d...
+  image: <your registry>/vllm/vllm-openai:v0.36.0
   command: [vllm]
   args: [serve, /models, ...flags below...]
   resources: {requests: {cpu: 96, memory: 800Gi}, limits: {nvidia.com/gpu: 8}}
@@ -154,7 +155,7 @@ volumes:
 - {name: dshm,   emptyDir: {medium: Memory, sizeLimit: 64Gi}}       # shared memory between the 8 GPU workers
 ```
 
-Two image pulls: the AWS CLI image for the copy, and the pinned vLLM nightly. The Service `ergo-gpu-llm` is a ClusterIP on port 80
+Two image pulls: the AWS CLI image for the copy, and the pinned vLLM release. The Service `ergo-gpu-llm` is a ClusterIP on port 80
 that forwards to the pod's port 8080.
 
 ## The flags, and why each is there

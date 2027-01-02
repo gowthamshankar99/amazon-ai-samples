@@ -7,7 +7,7 @@
 # scripts/finetune.sh sets `workload` and the values marked "set by the script". See the cookbook.
 workload: ""                      # train | merge | serve; set by the script
 
-# Training image: NVIDIA NeMo AutoModel at one commit, built in cookbook chapter 4.
+# Training image: NVIDIA NeMo AutoModel at one commit, built in cookbook chapter 5.
 image:
   repository: ""                  # <account>.dkr.ecr.<region>.amazonaws.com/ergo-finetune; set by the script
   tag: nemo-6f989ad
@@ -68,7 +68,9 @@ serve:
   modelName: ergo
   image:
     repository: vllm/vllm-openai
-    tag: "nightly-899943466f2da961fc8b31da38a951547966b749"   # the build the inference sample measured
+    # The same pin as the inference sample's serving/chart/values-ergo-vllm.yaml. The cookbook's numbers were measured
+    # on nightly 899943466f2d, which Docker Hub no longer serves; v0.36.0 is the first release that contains it.
+    tag: "v0.36.0"
     pullPolicy: IfNotPresent
   # The arguments and environment the inference sample uses on p6-b200.48xlarge, without tracing.
   args:

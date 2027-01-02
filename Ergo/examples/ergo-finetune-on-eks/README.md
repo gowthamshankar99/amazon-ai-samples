@@ -92,7 +92,9 @@ Amazon S3 so that it outlives the node. Nothing is exposed to the internet: you 
 - Everything the inference sample lists in its [prerequisites](../ergo-on-eks/README.md#prerequisites): an AWS
   account and an IAM identity that can create Amazon EKS, Amazon EC2, Amazon VPC, IAM, Amazon S3 and Amazon ECR
   resources and purchase an EC2 Capacity Block
-- `aws` (version 2), `eksctl`, `kubectl`, `helm`, `envsubst`, `jq`, `curl`, `kubeconform`, `git` and `python3` (3.10 or later) on your machine
+- `aws` (version 2) with its Session Manager plugin, `eksctl`, `kubectl`, `helm`, `envsubst`, `jq`, `curl`,
+  `kubeconform`, `git` and `python3` (3.10 or later) on your machine. [Chapter 1](cookbook/01-before-you-start.md)
+  links each one's install page and gives one Homebrew command for macOS
 - Access to Ergo 1.0 on Amazon Bedrock for the first baseline in chapter 3 (optional: chapter 7 measures the
   baseline that the comparison uses)
 
@@ -120,13 +122,17 @@ Capacity Block.
 | 1 | [Before you start](cookbook/01-before-you-start.md) | the plan, tools and the variables every chapter uses | 15 min | no |
 | 2 | [Choose the use case and prepare the data](cookbook/02-choose-the-use-case-and-prepare-the-data.md) | training, validation and test files | 5 min | no |
 | 3 | [Measure the baseline](cookbook/03-measure-the-baseline.md) | the scoring script and a first score from Amazon Bedrock | 15 min | no |
-| 4 | [Build the training image](cookbook/04-build-the-training-image.md) | NeMo AutoModel as an image in Amazon ECR | 2 h | no |
-| 5 | [Prepare the cluster and the jobs](cookbook/05-prepare-the-cluster-and-the-jobs.md) | the weights in S3, the cluster, the jobs' access tested | 1 h | no |
+| 4 | [Prepare the cluster and the jobs](cookbook/04-prepare-the-cluster-and-the-jobs.md) | the weights in S3, the cluster, the jobs' access tested | 1 h | no |
+| 5 | [Build the training image](cookbook/05-build-the-training-image.md) | NeMo AutoModel as an image in Amazon ECR | 2 h | no |
 | 6 | [Reserve the GPU node and warm up](cookbook/06-reserve-the-gpu-node-and-warm-up.md) | the node, with the weights on it and a passed warm-up | 30 min on the node | yes |
 | 7 | [Score the original model](cookbook/07-score-the-original-model.md) | the "before" scores, with thinking on and off | 25 min | yes |
 | 8 | [Fine-tune](cookbook/08-fine-tune.md) | a LoRA adapter in S3 | 3 h 30 min | yes |
 | 9 | [Merge, serve and compare](cookbook/09-merge-serve-and-compare.md) | the fine-tuned model behind an API, the "after" score and the comparison | 25 min | yes |
 | 10 | [Clean up](cookbook/10-clean-up.md) | nothing left that costs money | 10 min | no |
+
+If you don't have a Linux machine for chapter 5's image build,
+[5a. Launch a temporary build instance](cookbook/05a-launch-the-build-instance.md) creates one in the cluster's
+private subnet and later removes it.
 
 Optional, between chapters 9 and 10: [A second use case: function calling](cookbook/second-use-case-function-calling.md)
 repeats chapters 2 to 9 on another task, in about 3 hours 15 minutes on the node.
@@ -138,7 +144,7 @@ repeats chapters 2 to 9 on another task, in about 3 hours 15 minutes on the node
 | [`cookbook/`](cookbook/) | the ten chapters |
 | [`data/prepare_dataset.py`](data/prepare_dataset.py) | turns the dataset into chat-format files |
 | [`data/prepare_function_calling.py`](data/prepare_function_calling.py) | the same for the second use case |
-| [`eval/`](eval/) | `run_eval.py` asks a model and scores it, `compare.py` compares two runs, `score.py` is the scoring rule; `score_function_calling.py` scores and compares tool calls for the second use case; with tests |
+| [`eval/`](eval/) | `run_eval.py` asks a model and scores it, `compare.py` compares two runs, `score.py` is the scoring rule; `score_function_calling.py` scores and compares tool calls for the second use case, `report.py` charts the runs side by side; with tests |
 | [`train/ergo_banking77_lora_mxfp4.yaml`](train/ergo_banking77_lora_mxfp4.yaml) | the NeMo AutoModel recipe: model, LoRA, optimizer and data settings |
 | [`train/merge_adapter.py`](train/merge_adapter.py) | merges an adapter into a copy of the weights; with tests |
 | [`train/make_tiny_checkpoint.py`](train/make_tiny_checkpoint.py) | builds the small stand-in model for the warm-up job |

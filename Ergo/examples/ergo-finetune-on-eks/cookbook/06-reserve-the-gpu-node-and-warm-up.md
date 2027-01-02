@@ -1,6 +1,6 @@
 # 6. Reserve the GPU node and warm up
 
-previous: [5. Prepare the cluster and the jobs](05-prepare-the-cluster-and-the-jobs.md) · next: [7. Score the original model](07-score-the-original-model.md)
+previous: [5. Build the training image](05-build-the-training-image.md) · next: [7. Score the original model](07-score-the-original-model.md)
 
 This chapter gets the 8-GPU node and runs a short warm-up job on it. The warm-up copies the weights to the node,
 pulls the training image and trains a small stand-in model for 40 steps. When it passes, the node, the image, the
@@ -21,12 +21,20 @@ block on offer that leaves room for a second attempt.
 
 ## Before you start
 
-- [Chapter 5](05-prepare-the-cluster-and-the-jobs.md) passes all five checks in its Validation table.
+- [Chapter 4](04-prepare-the-cluster-and-the-jobs.md) passes all four checks in its Validation table.
+- [Chapter 5](05-build-the-training-image.md) is done: the training image is in Amazon ECR in this Region as
+  `ergo-finetune:nemo-6f989ad`.
 - `AWS_REGION`, `A` and `ERGO_WEIGHTS_BUCKET` are set in your shell.
 
 ## Step 1: Buy a Capacity Block
 
-Follow steps 1 to 3 of the inference sample's
+That sample's commands run from its own folder, so go there first. Steps 1 to 3 of this chapter stay in it:
+
+```bash
+cd ../ergo-on-eks
+```
+
+Then follow steps 1 to 3 of the inference sample's
 [chapter 5](../../ergo-on-eks/cookbook/05-reserve-gpu-capacity.md): pick the instance, find an offer, buy it. Use
 `p6-b200.48xlarge`. That chapter's step 3 ends with two values. Set them, and a larger disk than the inference
 sample's default:
@@ -42,13 +50,14 @@ each), and two large container images.
 
 ## Step 2: Copy the vLLM image to your own registry (optional, recommended)
 
-Follow step 4 of the same chapter. It ends with `GPU_VLLM_IMAGE_REPO` set. This sample's script reads the same
+Still in `../ergo-on-eks`, follow step 4 of the same chapter. It ends with `GPU_VLLM_IMAGE_REPO` set. This sample's script reads the same
 variable, so chapters 7 and 9 pull vLLM from your Amazon ECR and not from Docker Hub.
 
 ## Step 3: Create the GPU node group at 0 nodes
 
+Still in `../ergo-on-eks`, create the node group, then return to this sample's folder:
+
 ```bash
-cd ../ergo-on-eks
 scripts/gpu-nodegroup.sh dry-run --account $A     # creates nothing
 scripts/gpu-nodegroup.sh create --account $A      # asks for confirmation
 cd ../ergo-finetune-on-eks
@@ -63,7 +72,16 @@ that the jobs in this cookbook need.
 
 ## Step 4: Start the node when the block starts
 
-A Capacity Block has a fixed start time. At or after that time:
+A Capacity Block has a fixed start time, often hours after steps 1 to 3. `gpu-nodegroup.sh` needs the values from step 1
+for every command, so in a new terminal set them again first, with your own reservation ID and Availability Zone:
+
+```bash
+export AWS_REGION=us-east-2 A=<your-12-digit-account-id> ERGO_WEIGHTS_BUCKET=<your-bucket-name>
+export GPU_CAPACITY_RESERVATION_ID=<cr-id> GPU_AZ=<availability-zone> GPU_ROOT_VOLUME_GB=2000
+export GPU_VLLM_IMAGE_REPO=$A.dkr.ecr.$AWS_REGION.amazonaws.com/vllm/vllm-openai   # if you did step 2
+```
+
+At or after the start time:
 
 ```bash
 (cd ../ergo-on-eks && scripts/gpu-nodegroup.sh scale 1 --account $A)
@@ -154,6 +172,6 @@ then; the training job does that for checkpoints.
 | The node doesn't join after `scale 1` | the block hasn't started yet | check the start time: `aws ec2 describe-capacity-reservations --capacity-reservation-ids $GPU_CAPACITY_RESERVATION_ID --query 'CapacityReservations[0].[StartDate,State]'` |
 | The warm-up pod stays `Pending` | the node isn't ready, or another workload holds the 8 GPUs | `kubectl -n ergo-demo describe pod -l job-name=ergo-ft-warmup`; remove the inference sample's `ergo-gpu` release if it is installed |
 | The pod shows `Init:0/4` for 20 minutes | the weights copy | wait; see step 5 |
-| `fetch-weights` fails with `AccessDenied` | the job's role doesn't match the bucket or prefix | run chapter 5's `prep-check` again |
+| `fetch-weights` fails with `AccessDenied` | the job's role doesn't match the bucket or prefix | run chapter 4's `prep-check` again |
 | Training stops at step 0 with an error that names `hybridep` or `cudaIpc` | the GPUs can't share memory the way the recipe's dispatcher needs | `export TRAIN_EXTRA_ARGS=--model.backend.dispatcher,torch`, then run `warmup` again. Keep the variable set for chapter 8 |
 | `kubectl` answers `Unauthorized` after some hours | your AWS sign-in expired | sign in again. Jobs on the cluster keep running meanwhile |

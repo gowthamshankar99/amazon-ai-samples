@@ -55,6 +55,7 @@ common=(--namespace "$NAMESPACE"
   --set-file "files.mergeAdapter=train/merge_adapter.py"
   --set-file "files.makeTinyCheckpoint=train/make_tiny_checkpoint.py")
 warmup_values=(--set workload=train --set train.tiny=true --set train.run=warmup --set train.maxSteps=40
+  --set "train.dataFile=$TRAIN_DATA_FILE" --set "train.validationFile=$TRAIN_VALIDATION_FILE"
   --set train.checkpointEverySteps=20 --set train.validateEverySteps=20)
 train_values=(--set workload=train --set "train.run=$TRAIN_RUN" --set "train.dataFile=$TRAIN_DATA_FILE" --set "train.validationFile=$TRAIN_VALIDATION_FILE" --set "train.maxSteps=$TRAIN_STEPS"
   --set "train.checkpointEverySteps=$TRAIN_CHECKPOINT_EVERY" --set "train.validateEverySteps=$TRAIN_CHECKPOINT_EVERY"
@@ -84,6 +85,10 @@ fi
 acct="$(aws sts get-caller-identity --query Account --output text)" || die "Cannot call STS. Sign in first."
 [ "$acct" = "$ACCOUNT_ID" ] || die "Credentials resolve to account $acct, but --account is $ACCOUNT_ID. Aborting."
 [ -f "$KUBECONFIG" ] || die "No kubeconfig at $KUBECONFIG. Create the cluster with the inference sample first, or set KUBECONFIG."
+# helm and kubectl use KUBECONFIG while the aws and eksctl calls use CLUSTER_NAME: make sure they are the same cluster.
+want="$(aws eks describe-cluster --name "$CLUSTER_NAME" --query cluster.endpoint --output text)" || die "Cannot describe cluster $CLUSTER_NAME."
+have="$(kubectl config view --minify -o jsonpath='{.clusters[0].cluster.server}')" || die "Cannot read the current context of $KUBECONFIG."
+[ "$have" = "$want" ] || die "KUBECONFIG ($KUBECONFIG) points at $have, but $CLUSTER_NAME is $want. Aborting."
 
 # A Job can't be changed in place, so a new run replaces the old release.
 fresh_install() { # <release> <helm values...>

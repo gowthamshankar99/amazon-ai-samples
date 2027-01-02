@@ -17,7 +17,8 @@ original, and compares the two runs message by message.
 - [Chapter 8](08-fine-tune.md) is done: the training job finished and was removed.
 - `runs/original/` from [chapter 7](07-score-the-original-model.md) exists.
 - In a new terminal, set `A`, `AWS_REGION` and `ERGO_WEIGHTS_BUCKET` again, and run
-  `export KUBECONFIG=$PWD/../ergo-on-eks/.kubeconfig` so that `kubectl` talks to this cluster.
+  `export KUBECONFIG=$PWD/../ergo-on-eks/.kubeconfig` so that `kubectl` talks to this cluster. If you copied the
+  vLLM image in chapter 6, step 2, set `GPU_VLLM_IMAGE_REPO` again too; without it, vLLM is pulled from Docker Hub.
 
 ## Step 1: Merge the adapter into a copy of the weights
 
@@ -44,8 +45,12 @@ If `logs` says the container is still starting, wait a few seconds and run it ag
 
 ```bash
 kubectl -n ergo-demo get job ergo-ft-merge
+python eval/report.py merge --train-run banking77 --out runs/training-banking77   # keeps the merge log, here and in S3
 scripts/finetune.sh stop merge --account $A
 ```
+
+`report.py merge` saves the job's log and the merge report to `runs/training-banking77/` and next to the checkpoints in
+S3, because the merged weights and their report go when the node goes. Step 6 charts them.
 
 By default the job merges the last checkpoint. To merge another one, set `MERGE_CHECKPOINT` to a folder name such
 as `epoch_2_step_1199`, or to `LOWEST_VAL`. The node has room for one merged copy and the job does not overwrite
@@ -138,6 +143,31 @@ python eval/run_eval.py --data data/prepared/test.jsonl --out runs/fine-tuned-th
 For 193 messages the model kept thinking until it reached the output limit of 8,192 tokens and never gave a label. See
 "Reading the result".
 
+## Step 6: Chart the results
+
+[`eval/report.py`](../eval/report.py) puts every run side by side in one report: accuracy with its 95% range, the
+answers fixed and broken, the labels that gained and lost most, output tokens and seconds per answer, answers that
+can't be used, and the training loss. It runs on your machine and needs no GPU, so you can do it after the block too.
+
+Copy the training run's loss logs from S3, then build the report from the run folders you have:
+
+```bash
+python eval/report.py collect --train-run banking77 --out runs/training-banking77
+python eval/report.py build \
+  --runs runs/original runs/original-no-thinking runs/fine-tuned \
+  --before runs/original --after runs/fine-tuned \
+  --training runs/training-banking77 --out runs/report
+open runs/report/report.html      # on Linux: xdg-open
+```
+
+**Expected output**, first line:
+
+> `wrote runs/report/report.html, runs/report/summary.md and 7 charts`
+
+The next line repeats the numbers from step 4: the two scores, the fixed and broken counts and `z`. Add
+`runs/fine-tuned-thinking` to `--runs` if you did step 5. `runs/report/summary.md` has the same numbers as a table
+and links to the chart images, for a pull request or a wiki page.
+
 ## Validation
 
 The chapter is done when `runs/fine-tuned/summary.json` shows `"rows": 3080` and `"errors": 0`, and `compare.py`
@@ -197,6 +227,7 @@ benchmark.
 | The merged weights, 626 GB | `/var/lib/ergo-finetune/merged` on the GPU node | lost when the node goes; rebuilt from the adapter in 11 minutes |
 | `merge_report.json` | the same folder, and the merge job's log | |
 | `runs/fine-tuned/` | your machine | the fine-tuned model's answers and score |
+| `runs/training-banking77/`, `runs/report/` | your machine | the loss logs from S3, and the report with its charts |
 
 ## How it works
 
